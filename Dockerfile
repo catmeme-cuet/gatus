@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-# Use the build machine native Go image and cross-compile for the target platform.
+# 使用构建机原生架构的 Go 镜像编译, 通过 GOOS/GOARCH 交叉编译目标平台二进制
 FROM --platform=$BUILDPLATFORM golang:1.26-alpine AS builder
 ARG TARGETOS=linux
 ARG TARGETARCH
@@ -9,8 +9,7 @@ COPY . ./
 RUN go mod tidy -diff
 RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -a -installsuffix cgo -o gatus .
 
-# Runtime image bundles rclone and an entrypoint that syncs the configuration with object storage,
-# so the container does not need any mounted volume.
+# 运行镜像内置 rclone 和入口脚本, 配置通过对象存储同步, 不依赖挂载卷
 FROM alpine:3.25
 RUN apk add --no-cache ca-certificates rclone
 WORKDIR /
